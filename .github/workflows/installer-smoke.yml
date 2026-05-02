@@ -1,0 +1,43 @@
+name: Installer Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Baltamatica version or manifest alias to install.
+        required: true
+        default: latest
+      runner:
+        description: Runner to validate.
+        required: true
+        default: macos-latest
+        type: choice
+        options:
+          - macos-latest
+          - ubuntu-latest
+      command:
+        description: Baltamatica smoke command.
+        required: true
+        default: "disp('installer smoke')"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-smoke-${{ github.event.inputs.runner }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ${{ github.event.inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./
+        with:
+          version: ${{ github.event.inputs.version }}
+          cache: true
+      - name: Run Baltamatica smoke command
+        env:
+          BALTAMATICA_SMOKE_COMMAND: ${{ github.event.inputs.command }}
+        run: baltamatica -nodesktop -s "$BALTAMATICA_SMOKE_COMMAND"

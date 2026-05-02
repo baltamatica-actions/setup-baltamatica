@@ -1,0 +1,69 @@
+name: Set up Baltamatica
+description: Set up Baltamatica on GitHub Actions runners.
+author: Baltamatica
+
+inputs:
+  version:
+    description: Baltamatica version to install, for example latest, 1.2.0, or nightly.
+    required: false
+    default: latest
+  manifest-url:
+    description: URL or local path to a Baltamatica release manifest.
+    required: false
+    default: https://raw.githubusercontent.com/baltamatica-actions/setup-baltamatica/v1/manifest.json
+  download-url:
+    description: Override release manifest resolution and install from this archive URL.
+    required: false
+    default: ""
+  sha256:
+    description: SHA-256 checksum for download-url.
+    required: false
+    default: ""
+  archive-type:
+    description: Package type for download-url. Supported values include tar, zip, 7z, deb, dmg, exe, msi, and pkg.
+    required: false
+    default: ""
+  install-command:
+    description: Custom native installer command. Use {installer} and {install-dir} placeholders.
+    required: false
+    default: ""
+  executable-name:
+    description: Baltamatica executable name to find after installation.
+    required: false
+    default: baltamatica
+  root-path:
+    description: Relative path inside the extracted archive that contains the Baltamatica installation root.
+    required: false
+    default: ""
+  bin-path:
+    description: Relative path from the installation root to the directory containing the baltamatica executable.
+    required: false
+    default: bin
+  cache:
+    description: Cache Baltamatica installation using GitHub Actions cache.
+    required: false
+    default: "false"
+  install-dir:
+    description: Directory where Baltamatica should be installed. Defaults to the runner tool cache.
+    required: false
+    default: ""
+  install-system-dependencies:
+    description: Install required Linux system dependencies. Currently accepted for forward compatibility.
+    required: false
+    default: auto
+
+outputs:
+  baltamatica-root:
+    description: Path to the Baltamatica installation root.
+  baltamatica-version:
+    description: Installed Baltamatica version.
+  cache-hit:
+    description: Whether the installation was restored from cache.
+
+runs:
+  using: node24
+  main: dist/index.js
+
+branding:
+  icon: terminal
+  color: blue

@@ -1,0 +1,34 @@
+{
+  "name": "setup-baltamatica",
+  "version": "0.1.0",
+  "description": "GitHub Action for setting up Baltamatica.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "clean": "node -e \"const fs=require('fs'); fs.rmSync('lib',{recursive:true,force:true}); fs.rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json && ncc build lib/index.js -o dist --source-map",
+    "test": "vitest run src",
+    "lint": "eslint . --ext .ts",
+    "validate:manifest": "node scripts/validate-manifest.mjs manifest.json",
+    "validate:links": "node scripts/validate-links.mjs manifest.json",
+    "package": "npm run build"
+  },
+  "dependencies": {
+    "@actions/cache": "^4.0.3",
+    "@actions/core": "^1.11.1",
+    "@actions/exec": "^1.1.1",
+    "@actions/io": "^1.1.3",
+    "@actions/tool-cache": "^2.0.1",
+    "@baltamatica-actions/common-utils": "file:../common-utils"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vercel/ncc": "^0.38.3",
+    "eslint": "^9.0.0",
+    "tar": "^7.4.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  }
+}

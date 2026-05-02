@@ -1,0 +1,31 @@
+{
+  "latest": "2025",
+  "aliases": {
+    "stable": "2025"
+  },
+  "versions": {
+    "2025": {
+      "linux-x64": {
+        "url": "https://www.baltamatica.com/software/baltamatica_Linux/x86/baltamatica_2025_linux_amd64.deb",
+        "archiveType": "deb"
+      },
+      "linux-arm64": {
+        "url": "https://www.baltamatica.com/software/baltamatica_Linux/arm//baltamatica_2025_linux_arm64.deb",
+        "archiveType": "deb"
+      },
+      "macos-x64": {
+        "url": "https://www.baltamatica.com/software/baltamatica_macOS/x86/baltamatica_2025_macos_x86_64.dmg",
+        "archiveType": "dmg"
+      },
+      "macos-arm64": {
+        "url": "https://www.baltamatica.com/software/baltamatica_macOS/arm/baltamatica_2025_macos_arm64.dmg",
+        "sha256": "3a93b3807f86cbda89013ce9e9aa3bc4cd46353ebaca38d34c25beb53efd6280",
+        "archiveType": "dmg"
+      },
+      "windows-x64": {
+        "url": "https://www.baltamatica.com/software/baltamatica_Windows/baltamatica_2025_win_x86_64.exe",
+        "archiveType": "exe"
+      }
+    }
+  }
+}

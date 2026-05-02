@@ -1,0 +1,4 @@
+* @baltamatica-actions/maintainers
+/src/install.ts @baltamatica-actions/installer-maintainers
+/manifest.json @baltamatica-actions/installer-maintainers
+/PLATFORM-VALIDATION.md @baltamatica-actions/installer-maintainers

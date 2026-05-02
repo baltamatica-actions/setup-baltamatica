@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: setup-baltamatica
+      - uses: actions/checkout@v6
+        with:
+          repository: baltamatica-actions/common-utils
+          path: common-utils
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: setup-baltamatica/package-lock.json
+      - run: npm ci
+        working-directory: setup-baltamatica
+      - run: npm run build
+        working-directory: setup-baltamatica
+      - run: npm test
+        working-directory: setup-baltamatica
+      - run: npm run lint
+        working-directory: setup-baltamatica
+      - run: npm run validate:manifest
+        working-directory: setup-baltamatica
+      - run: npm run validate:links
+        working-directory: setup-baltamatica
+      - run: git diff --exit-code -- dist
+        working-directory: setup-baltamatica

@@ -1,0 +1,36 @@
+name: Manifest Canary
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manifest-canary
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: setup-baltamatica
+      - uses: actions/checkout@v6
+        with:
+          repository: baltamatica-actions/common-utils
+          path: common-utils
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: setup-baltamatica/package-lock.json
+      - run: npm ci
+        working-directory: setup-baltamatica
+      - run: npm run validate:manifest
+        working-directory: setup-baltamatica
+      - run: npm run validate:links
+        working-directory: setup-baltamatica
