@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import * as tar from "tar";
 import { setupBaltamatica } from "./install";
 
-describe.skipIf(process.platform === "win32")("setup-baltamatica E2E", () => {
+describe("setup-baltamatica E2E", () => {
   let server: http.Server | undefined;
 
   beforeEach(() => {
@@ -31,11 +31,16 @@ describe.skipIf(process.platform === "win32")("setup-baltamatica E2E", () => {
     const packageRoot = path.join(tempRoot, "package", "Baltamatica");
     const bin = path.join(packageRoot, "bin");
     await fs.mkdir(bin, { recursive: true });
-    await fs.writeFile(
-      path.join(bin, "baltamatica"),
-      "#!/usr/bin/env sh\nif [ \"$1\" = \"--version\" ]; then echo 'Baltamatica 9.9.9'; else echo ok; fi\n",
-      { mode: 0o755 }
-    );
+    const executableName = process.platform === "win32" ? "node" : "baltamatica";
+    if (process.platform === "win32") {
+      await fs.copyFile(process.execPath, path.join(bin, "node.exe"));
+    } else {
+      await fs.writeFile(
+        path.join(bin, "baltamatica"),
+        "#!/usr/bin/env sh\nif [ \"$1\" = \"--version\" ]; then echo 'Baltamatica 9.9.9'; else echo ok; fi\n",
+        { mode: 0o755 }
+      );
+    }
 
     const archivePath = path.join(tempRoot, "baltamatica.tgz");
     await tar.create(
@@ -65,12 +70,17 @@ describe.skipIf(process.platform === "win32")("setup-baltamatica E2E", () => {
       archiveType: "tar",
       rootPath: "Baltamatica",
       binPath: "bin",
+      executableName,
       cache: false,
       installDir,
       installSystemDependencies: "auto"
     });
 
     expect(result.root).toBe(path.join(installDir, "Baltamatica"));
-    expect(result.version).toBe("Baltamatica 9.9.9");
-  });
+    if (process.platform === "win32") {
+      expect(result.version).toContain(process.version.replace(/^v/, "").split(".")[0]);
+    } else {
+      expect(result.version).toBe("Baltamatica 9.9.9");
+    }
+  }, 20_000);
 });

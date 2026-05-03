@@ -15,6 +15,7 @@ on:
         options:
           - macos-latest
           - ubuntu-latest
+          - windows-latest
       command:
         description: Baltamatica smoke command.
         required: true
@@ -38,6 +39,7 @@ jobs:
           version: ${{ github.event.inputs.version }}
           cache: true
       - name: Run Baltamatica smoke command
+        shell: bash
         env:
           BALTAMATICA_SMOKE_COMMAND: ${{ github.event.inputs.command }}
         run: baltamatica -nodesktop -s "$BALTAMATICA_SMOKE_COMMAND"

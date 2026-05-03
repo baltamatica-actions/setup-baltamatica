@@ -21,7 +21,7 @@ steps:
 | --- | --- | --- |
 | `version` | `latest` | Version to install, such as `latest`, `1.2.0`, or `nightly`. |
 | `manifest-url` | Release manifest in this repository | URL or local path to the release manifest. |
-| `download-url` | empty | Direct archive URL override, useful for private mirrors and testing. |
+| `download-url` | empty | Direct archive URL or local path override, useful for private mirrors and testing. |
 | `sha256` | empty | SHA-256 checksum for `download-url`. |
 | `archive-type` | inferred | Package type for `download-url`: `tar`, `zip`, `7z`, `deb`, `dmg`, `exe`, `msi`, or `pkg`. |
 | `install-command` | empty | Custom native installer command. Use `{installer}` and `{install-dir}` placeholders. |
@@ -67,9 +67,12 @@ The current public Baltamatica 2025 manifest uses upstream native installers:
 Linux `.deb` packages are installed with `dpkg` by default. macOS `.dmg`
 packages are mounted and the first `.app` bundle is copied into the tool cache;
 if a `baltamatica` CLI is found inside the app bundle, the action links it into
-the cached `bin` directory. Windows `.exe`, `.msi`, and macOS `.pkg` installers
-usually need confirmed silent-install flags; provide `install-command` until
-those flags are part of the published Baltamatica installer contract.
+the cached `bin` directory. Windows `.exe` installers are treated as NSIS
+installers by default and run silently with `/S /D=<install-dir>`; Windows
+`.msi` packages run through `msiexec /qn /norestart`. The public Baltamatica
+Windows installer requires administrator privileges, so use an elevated Windows
+runner or a package that supports per-user installation. Use `install-command`
+only when a private mirror publishes a different installer technology.
 
 Validate manifest structure and public links with:
 
@@ -80,7 +83,7 @@ npm run validate:links
 
 See [PLATFORM-VALIDATION.md](PLATFORM-VALIDATION.md) for the current native
 installer validation matrix and the exact Baltamatica 2025 CLI flags verified
-on macOS.
+on macOS and Windows package metadata.
 
 ## Licensing
 

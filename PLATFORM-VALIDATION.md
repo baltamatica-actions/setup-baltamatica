@@ -10,7 +10,7 @@ This document records real installer behavior verified for Baltamatica Actions.
 | Linux arm64 | `baltamatica_2025_linux_arm64.deb` | `dpkg -i`, then `apt-get install -f -y` when needed | Link validated; install requires an ARM64 Ubuntu runner. |
 | macOS x64 | `baltamatica_2025_macos_x86_64.dmg` | Mount DMG, copy `.app`, link bundled CLI into `bin` | Link validated; install should match arm64 DMG layout. |
 | macOS arm64 | `baltamatica_2025_macos_arm64.dmg` | Mount DMG, copy `.app`, link bundled CLI into `bin` | Fully validated on macOS arm64. |
-| Windows x64 | `baltamatica_2025_win_x86_64.exe` | Requires `install-command` until official silent flags are confirmed | Link validated; silent flags still need a Windows runner. |
+| Windows x64 | `baltamatica_2025_win_x86_64.exe` | NSIS silent install with `/S /D=<install-dir>` | Link, installer metadata, local package path, and low-privilege failure mode validated. Full install requires an elevated Windows runner. |
 
 ## macOS arm64 Results
 
@@ -72,6 +72,52 @@ Notes:
 - Script execution accepts `.m` files. A `.balt` script produced "only M files
   are supported" on the tested build.
 
+## Windows x64 Results
+
+Validated package metadata:
+
+```text
+https://www.baltamatica.com/software/baltamatica_Windows/baltamatica_2025_win_x86_64.exe
+Content-Length: 2134952352
+Last-Modified: Fri, 05 Dec 2025 14:34:30 GMT
+```
+
+The PE manifest identifies the bootstrapper as:
+
+```text
+Nullsoft.NSIS.exehead
+Nullsoft Install System v18-Sep-2024.cvs
+```
+
+The action therefore installs the public Windows package with the NSIS silent
+contract:
+
+```powershell
+<installer> /S /D=<install-dir>
+```
+
+The `/D=` argument is passed as the final native process argument. After the
+installer exits, the action searches the configured `bin-path`, common
+Baltamatica install subfolders, and the install tree for `baltamatica.exe`
+before falling back to `PATH`.
+
+Local validation on this Windows host used:
+
+```text
+C:\Users\lenovo\Downloads\baltamatica_2025_win_x86_64.exe
+```
+
+The current Codex process was not elevated, so the action correctly stopped
+before launching the NSIS installer with this diagnostic:
+
+```text
+The Baltamatica Windows installer requires administrator privileges.
+```
+
+Before this explicit privilege check was added, Windows surfaced the same
+condition as `spawn <installer> EACCES`, which is not actionable enough for CI
+users.
+
 ## Remaining Platform Work
 
 Run these checks on native CI runners before moving the `v1` tag:
@@ -95,16 +141,14 @@ steps:
       command: "disp('linux smoke')"
 ```
 
-Windows requires confirmation of official silent installer flags. Until then,
-use a custom installer command:
+Windows:
 
 ```yaml
+- uses: actions/checkout@v6
 - uses: baltamatica-actions/setup-baltamatica@v1
   with:
-    download-url: https://www.baltamatica.com/software/baltamatica_Windows/baltamatica_2025_win_x86_64.exe
-    archive-type: exe
-    install-command: "{installer} /S /D={install-dir}"
+    version: latest
+- uses: baltamatica-actions/run-command@v1
+  with:
+    command: "disp('windows smoke')"
 ```
-
-Replace the example command above with the officially validated Baltamatica
-Windows silent-install flags.

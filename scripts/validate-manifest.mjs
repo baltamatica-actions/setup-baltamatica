@@ -56,6 +56,9 @@ for (const [version, platforms] of Object.entries(manifest.versions ?? {})) {
     if (entry.archiveType !== undefined && !allowedArchiveTypes.has(entry.archiveType)) {
       fail(`${version}.${platform}.archiveType is unsupported: ${entry.archiveType}`);
     }
+    if (entry.installCommand !== undefined && typeof entry.installCommand !== "string") {
+      fail(`${version}.${platform}.installCommand must be a string`);
+    }
   }
 }
 
